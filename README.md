@@ -2,7 +2,7 @@
 
 Rug pull scanner for Solana and pump.fun tokens. Checks the contract, the holders and the liquidity, and gives a 0 to 100 risk score with a plain-English reason for every point.
 
-[![GitHub stars](https://img.shields.io/github/stars/blixtrade/solana-rug-checker?style=flat&color=14f195)](https://github.com/blixtrade/solana-rug-checker/stargazers) ![Node 22+](https://img.shields.io/badge/node-%E2%89%A522-5FA04E?logo=node.js&logoColor=white) ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-2ea44f) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Website](https://img.shields.io/badge/website-blixtrade.github.io-8b5cf6)](https://blixtrade.github.io/solana-rug-checker/)
+[![npm version](https://img.shields.io/npm/v/solana-rug-checker?color=14f195)](https://www.npmjs.com/package/solana-rug-checker) [![npm downloads](https://img.shields.io/npm/dm/solana-rug-checker)](https://www.npmjs.com/package/solana-rug-checker) [![GitHub stars](https://img.shields.io/github/stars/blixtrade/solana-rug-checker?style=flat&color=14f195)](https://github.com/blixtrade/solana-rug-checker/stargazers) ![Node 22+](https://img.shields.io/badge/node-%E2%89%A522-5FA04E?logo=node.js&logoColor=white) ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-2ea44f) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Website](https://img.shields.io/badge/website-blixtrade.github.io-8b5cf6)](https://blixtrade.github.io/solana-rug-checker/)
 
 <p align="center">
   <img src="assets/demo.svg" alt="solana-rug-checker terminal demo" width="820">
@@ -24,10 +24,10 @@ Rug pull scanner for Solana and pump.fun tokens. Checks the contract, the holder
 
 You need [Node.js](https://nodejs.org) 22 or newer. There is nothing else to install: no dependencies, no API keys.
 
-Run it straight from GitHub:
+Run it with npx (no install):
 
 ```bash
-npx -y github:blixtrade/solana-rug-checker <mint>
+npx -y solana-rug-checker <mint>
 ```
 
 Or clone it:
