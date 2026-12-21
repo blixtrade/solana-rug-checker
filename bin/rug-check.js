@@ -2,6 +2,13 @@
 import { c, footer, isAddress, main, parseArgs, price, usd, age } from "../lib/core.js";
 import { assess, gather } from "../lib/assess.js";
 
+if (process.argv.includes("--version") || process.argv.includes("-v")) {
+  const { readFileSync: _rfs } = await import("node:fs");
+  const { version: _v } = JSON.parse(_rfs(new URL("../package.json", import.meta.url), "utf8"));
+  console.log(_v);
+  process.exit(0);
+}
+
 const HELP = `solana-rug-checker: rug pull scanner for Solana and pump.fun tokens
 
 Usage:
