@@ -75,9 +75,13 @@ Usage:
   rug-check <mint> [<mint> ...] [options]
 
 Options:
-  --json          Print the full result as JSON
-  --fail-on <n>   Exit with code 2 when the risk score is n or higher (default 60)
-  --help          Show this help
+  --json              Print the full result as JSON
+  --csv               Print RFC 4180 CSV summary table
+  --batch-file <path> Read newline-separated mints from a file (# comments ignored)
+  --only-risky        Show only tokens scoring CAUTION or HIGH RISK (score >= 25)
+  --fail-on <n>       Exit with code 2 when the risk score is n or higher (default 60)
+  --version, -v       Show package version
+  --help              Show this help
 
 Risk score: 0 to 24 low, 25 to 59 caution, 60 to 100 high.
 ```
@@ -107,6 +111,19 @@ Pull requests are welcome, and first-timers are too. Pick an issue labelled [goo
 
 [![Contributors](https://contrib.rocks/image?repo=blixtrade/solana-rug-checker)](https://github.com/blixtrade/solana-rug-checker/graphs/contributors)
 
+## Multi-Chain Rug Checkers from Blix Trade
+
+Scanning tokens beyond Solana? Check out the full zero-dependency rug checker suite:
+
+| Repo | Chain Coverage |
+|---|---|
+| **solana-rug-checker** *(this repo)* | Solana & pump.fun (mint/freeze, Token-2022, RugCheck, DexScreener) |
+| [**bnb-rug-checker**](https://github.com/blixtrade/bnb-rug-checker) | BNB Smart Chain (BSC / BEP-20) & Four.meme honeypot & tax simulator |
+| [**robinhood-rug-checker**](https://github.com/blixtrade/robinhood-rug-checker) | Robinhood Chain (Mainnet 4663 & Testnet 46630) direct RPC bytecode & proxy scanner |
+| [**base-rug-checker**](https://github.com/blixtrade/base-rug-checker) | Base (Chain ID 8453) Clanker, Aerodrome & Uniswap rug scanner |
+| [**eth-rug-checker**](https://github.com/blixtrade/eth-rug-checker) | Ethereum Mainnet (ERC-20) & Uniswap honeypot & rug scanner |
+| [**multichain-rug-checker**](https://github.com/blixtrade/multichain-rug-checker) | Universal 15+ chain scanner (ETH, BNB, Base, Arbitrum, Polygon, Avalanche, Robinhood, Solana, Sui, TON) |
+
 ## More free Solana tools from Blix Trade
 
 | Tool | What it does |
@@ -133,7 +150,7 @@ This is research software, not financial advice. Memecoins are extremely volatil
 import { check } from "solana-rug-checker";
 
 const result = await check("So11111111111111111111111111111111111111112");
-console.log(result.score, result.level, result.reasons);
+console.log(result.score, result.verdict, result.findings);
 ```
 
 ## License

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs";
 import { c, footer, isAddress, main, parseArgs, price, usd, age } from "../lib/core.js";
-import { assess, gather } from "../lib/assess.js";
+import { assess, gather, parseBatchMints, toCsv } from "../lib/assess.js";
 
 if (process.argv.includes("--version") || process.argv.includes("-v")) {
-  const { readFileSync: _rfs } = await import("node:fs");
-  const { version: _v } = JSON.parse(_rfs(new URL("../package.json", import.meta.url), "utf8"));
+  const { version: _v } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   console.log(_v);
   process.exit(0);
 }
@@ -13,11 +13,16 @@ const HELP = `solana-rug-checker: rug pull scanner for Solana and pump.fun token
 
 Usage:
   rug-check <mint> [<mint> ...] [options]
+  rug-check --batch-file <path> [options]
 
 Options:
-  --json          Print the full result as JSON
-  --fail-on <n>   Exit with code 2 when the risk score is n or higher (default 60)
-  --help          Show this help
+  --json              Print the full result as JSON
+  --csv               Print RFC 4180 CSV summary table
+  --batch-file <path> Read newline-separated mints from a file (# comments ignored)
+  --only-risky        Show only tokens scoring CAUTION or HIGH RISK (score >= 25)
+  --fail-on <n>       Exit with code 2 when the risk score is n or higher (default 60)
+  --version, -v       Show package version
+  --help              Show this help
 
 Risk score: 0 to 24 low, 25 to 59 caution, 60 to 100 high.
 `;
@@ -25,19 +30,30 @@ Risk score: 0 to 24 low, 25 to 59 caution, 60 to 100 high.
 const ICON = { danger: c.red("✖"), warn: c.yellow("▲"), ok: c.green("✔") };
 
 main(async () => {
-  const args = parseArgs(process.argv.slice(2), { booleans: ["json", "help"] });
-  if (args.help || !args._.length) { console.log(HELP); process.exit(args.help ? 0 : 1); }
-  const failOn = Number(args["fail-on"]) || 60;
+  const args = parseArgs(process.argv.slice(2), { booleans: ["json", "csv", "only-risky", "help"] });
+  const batchMints = typeof args["batch-file"] === "string"
+    ? parseBatchMints(readFileSync(args["batch-file"], "utf8"))
+    : [];
+  const mints = [...new Set([...args._, ...batchMints])];
+  if (args.help || !mints.length) { console.log(HELP); process.exit(args.help ? 0 : 1); }
+
+  const failOn = args["fail-on"] !== undefined ? Number(args["fail-on"]) : 60;
+  if (!Number.isFinite(failOn) || failOn < 0 || failOn > 100) {
+    throw new Error(`--fail-on must be a number from 0 to 100 (got "${args["fail-on"]}").`);
+  }
+
   const results = [];
-  for (const mint of args._) {
+  for (const mint of mints) {
     if (!isAddress(mint)) throw new Error(`"${mint}" is not a Solana address.`);
     const data = await gather(mint);
     if (!data.mintInfo && !data.report) throw new Error(`Could not load ${mint} from any source (${data.unavailable.join(", ")} unavailable).`);
     const result = assess(data);
     const name = data.report?.tokenMeta?.name || data.pair?.baseToken?.name || "Unknown token";
     const symbol = data.report?.tokenMeta?.symbol || data.pair?.baseToken?.symbol || "?";
-    results.push({ mint, name, symbol, ...result, unavailable: data.unavailable, market: data.pair && { dex: data.pair.dexId, priceUsd: Number(data.pair.priceUsd), liquidityUsd: data.pair.liquidity?.usd, marketCap: data.pair.marketCap ?? data.pair.fdv, url: data.pair.url } });
-    if (args.json) continue;
+    const entry = { mint, name, symbol, ...result, unavailable: data.unavailable, market: data.pair && { dex: data.pair.dexId, priceUsd: Number(data.pair.priceUsd), liquidityUsd: data.pair.liquidity?.usd, marketCap: data.pair.marketCap ?? data.pair.fdv, url: data.pair.url } };
+    results.push(entry);
+    if (args.json || args.csv) continue;
+    if (args["only-risky"] && result.score < 25) continue;
 
     const colour = result.score >= 60 ? c.red : result.score >= 25 ? c.yellow : c.green;
     console.log(`\n${c.bold(`${name} (${symbol})`)}  ${c.dim(mint)}`);
@@ -49,7 +65,10 @@ main(async () => {
     for (const f of result.findings) console.log(`  ${ICON[f.level]} ${f.level === "ok" ? f.title : c.bold(f.title)}\n    ${c.dim(f.detail)}`);
     if (data.unavailable.length) console.log(c.yellow(`\n  Not checked: ${data.unavailable.join(", ")} did not respond, so the score may be too low.`));
   }
-  if (args.json) console.log(JSON.stringify(results.length === 1 ? results[0] : results, null, 2));
+
+  const output = args["only-risky"] ? results.filter((r) => r.score >= 25) : results;
+  if (args.json) console.log(JSON.stringify(output.length === 1 && mints.length === 1 ? output[0] : output, null, 2));
+  else if (args.csv) console.log(toCsv(output));
   else {
     console.log(c.dim("\nA low score is not a guarantee. This checks the contract and the holders, not the team."));
     footer("/rug-pull-scanner", "Dev history, bundle detection and live dump warnings");
