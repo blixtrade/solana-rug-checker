@@ -31,6 +31,10 @@ Rug pull scanner for Solana and pump.fun tokens. Checks the contract, the holder
   <img src="assets/demo.svg" alt="solana-rug-checker terminal demo" width="820">
 </p>
 
+<p align="center">
+  <b>Building a bot, scanner, or AI agent?</b> <a href="https://memecoinapi.com/?utm_source=github&utm_medium=readme&utm_campaign=solana-rug-checker"><b>memecoinapi.com</b></a> gives you 88 hosted Solana, pump.fun &amp; multi-chain endpoints + live WebSocket + hosted MCP. &nbsp;<a href="https://memecoinapi.com/keys?utm_source=github&utm_medium=readme&utm_campaign=solana-rug-checker"><b>Get an API key &rarr;</b></a>
+</p>
+
 
 > Free and open source, part of the [Blix Trade](https://github.com/blixtrade) toolkit. For the live version with AI ratings on every coin, wallet tracking and one-click trading at 0% fees, see **[BLIX, the Solana memecoin terminal](https://blixvip.com/rug-pull-scanner?utm_source=github&utm_medium=readme&utm_campaign=solana-rug-checker)**.
 
@@ -162,6 +166,8 @@ Scanning tokens beyond Solana? Check out the full zero-dependency rug checker su
 | [pump-fun-mcp](https://github.com/blixtrade/pump-fun-mcp) | An MCP server that gives Claude, Cursor and other AI assistants six Solana memecoin research tools: token info, rug check, top holders, a screener, whale trades and wallet trades. |
 
 Want all of this in one place, live, with AI on every coin? **[Open BLIX](https://blixvip.com/?utm_source=github&utm_medium=readme&utm_campaign=solana-rug-checker)**: the Solana memecoin terminal with 0% trading fees.
+
+Need programmatic data for bots, dashboards, or agents? **[memecoinapi.com](https://memecoinapi.com/?utm_source=github&utm_medium=readme-footer&utm_campaign=solana-rug-checker)** — 88 Solana, pump.fun & multi-chain endpoints + live WebSocket ([get an API key →](https://memecoinapi.com/keys?utm_source=github&utm_medium=readme-footer&utm_campaign=solana-rug-checker)).
 
 ## Disclaimer
 
