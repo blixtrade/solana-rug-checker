@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { c, footer, isAddress, main, parseArgs, price, usd, age } from "../lib/core.js";
 import { assess, gather, parseBatchMints, toCsv } from "../lib/assess.js";
+import { parseFailOn } from "../lib/cli.js";
 
 if (process.argv.includes("--version") || process.argv.includes("-v")) {
   const { version: _v } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -37,11 +38,8 @@ main(async () => {
   const mints = [...new Set([...args._, ...batchMints])];
   if (args.help || !mints.length) { console.log(HELP); process.exit(args.help ? 0 : 1); }
 
-  const failOn = args["fail-on"] !== undefined ? Number(args["fail-on"]) : 60;
-  if (!Number.isFinite(failOn) || failOn < 0 || failOn > 100) {
-    throw new Error(`--fail-on must be a number from 0 to 100 (got "${args["fail-on"]}").`);
-  }
-
+  const failOn = parseFailOn(args["fail-on"]);
+  
   const results = [];
   for (const mint of mints) {
     if (!isAddress(mint)) throw new Error(`"${mint}" is not a Solana address.`);
