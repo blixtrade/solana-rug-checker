@@ -40,9 +40,13 @@ main(async () => {
 
   const failOn = parseFailOn(args["fail-on"]);
   
-  const results = [];
   for (const mint of mints) {
     if (!isAddress(mint)) throw new Error(`"${mint}" is not a Solana address.`);
+  }
+
+  const results = [];
+  for (const mint of mints) {
+    try {
     const data = await gather(mint);
     if (!data.mintInfo && !data.report) throw new Error(`Could not load ${mint} from any source (${data.unavailable.join(", ")} unavailable).`);
     const result = assess(data);
@@ -62,14 +66,19 @@ main(async () => {
     console.log(`\nRisk score ${colour(c.bold(`${result.score}/100`))}  ${colour(result.verdict)}\n`);
     for (const f of result.findings) console.log(`  ${ICON[f.level]} ${f.level === "ok" ? f.title : c.bold(f.title)}\n    ${c.dim(f.detail)}`);
     if (data.unavailable.length) console.log(c.yellow(`\n  Not checked: ${data.unavailable.join(", ")} did not respond, so the score may be too low.`));
+    } catch (e) {
+      results.push({ mint, error: e.message });
+      if (!args.json && !args.csv) console.log(`\n${ICON.danger} ${c.bold(mint)}  ${c.red(e.message)}`);
+    }
   }
 
-  const output = args["only-risky"] ? results.filter((r) => r.score >= 25) : results;
+  const output = args["only-risky"] ? results.filter((r) => r.error || r.score >= 25) : results;
   if (args.json) console.log(JSON.stringify(output.length === 1 && mints.length === 1 ? output[0] : output, null, 2));
   else if (args.csv) console.log(toCsv(output));
   else {
     console.log(c.dim("\nA low score is not a guarantee. This checks the contract and the holders, not the team."));
     footer("/rug-pull-scanner", "Dev history, bundle detection and live dump warnings");
   }
-  if (results.some((r) => r.score >= failOn)) process.exitCode = 2;
+  if (results.some((r) => r.error)) process.exitCode = 1;
+  else if (results.some((r) => r.score >= failOn)) process.exitCode = 2;
 });
