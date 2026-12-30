@@ -54,3 +54,51 @@ test("CLI --version and -v print package version", () => {
     assert.equal(r.stdout.trim(), version);
   }
 });
+
+test("CLI validates every mint before gathering any of them (#8)", () => {
+  const bin = fileURLToPath(new URL("../bin/rug-check.js", import.meta.url));
+  const r = spawnSync(process.execPath, [bin, "So11111111111111111111111111111111111111112", "bad", "--json"], { encoding: "utf8", timeout: 10000, env: { ...process.env, SOLANA_RPC_URL: "http://127.0.0.1:9" } });
+  assert.equal(r.error, undefined);
+  assert.equal(r.status, 1);
+  assert.equal(r.stdout, "");
+  assert.match(r.stderr, /"bad" is not a Solana address/);
+});
+
+test("CLI keeps going when one mint fails in a batch (#8)", () => {
+  const bin = fileURLToPath(new URL("../bin/rug-check.js", import.meta.url));
+  const bad = "So11111111111111111111111111111111111111112";
+  const good = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const init = `globalThis.fetch = async (url, init = {}) => {
+    const u = String(url);
+    const mint = u.includes('${bad}') || String(init.body || '').includes('${bad}') ? '${bad}' : '${good}';
+    if (init.method === 'POST') {
+      const parsed = mint === '${bad}'
+        ? { type: 'account', info: {} }
+        : { type: 'mint', info: { mintAuthority: null, freezeAuthority: null, decimals: 6, supply: '1000' } };
+      return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { value: { data: { program: 'spl-token', parsed } } } }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    if (u.includes('rugcheck')) return new Response(JSON.stringify({ tokenMeta: { name: 'Good', symbol: 'GOOD' }, topHolders: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
+    return new Response(JSON.stringify([]), { status: 200, headers: { 'content-type': 'application/json' } });
+  };`;
+  const runCli = (extra) => spawnSync(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(init)}`, bin, bad, good, ...extra], { encoding: "utf8", timeout: 10000, env: { ...process.env, SOLANA_RPC_URL: "http://127.0.0.1:9" } });
+  const r = runCli(["--json"]);
+  assert.equal(r.error, undefined);
+  assert.equal(r.status, 1, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.length, 2);
+  assert.equal(out[0].mint, bad);
+  assert.match(out[0].error, /not a token mint/);
+  assert.equal(out[0].score, undefined);
+  assert.equal(out[1].mint, good);
+  assert.equal(typeof out[1].score, "number");
+  const risky = runCli(["--json", "--only-risky"]);
+  assert.equal(risky.status, 1, risky.stderr);
+  assert.ok(JSON.parse(risky.stdout).some((e) => e.mint === bad && /not a token mint/.test(e.error)));
+  const csv = runCli(["--csv"]);
+  assert.equal(csv.status, 1, csv.stderr);
+  assert.match(csv.stdout, new RegExp(bad + ",,,,,,,,.*not a token mint"));
+  const text = runCli([]);
+  assert.equal(text.status, 1, text.stderr);
+  assert.match(text.stdout, /not a token mint/);
+  assert.match(text.stdout, /Risk score/);
+});
