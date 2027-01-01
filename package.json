@@ -1,6 +1,6 @@
 {
   "name": "solana-rug-checker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Rug pull scanner for Solana and pump.fun tokens: mint and freeze authority, holder concentration, liquidity, Token-2022 traps, with a 0-100 risk score.",
   "type": "module",
   "bin": {
